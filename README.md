@@ -48,4 +48,7 @@ docker compose logs -f api-gateway
 - В корне проекта есть папка `e2e` с e2e-тестом, который проверяет сценарии через `api-gateway` и сохраняет сгенерированное изображение `wordcloud` в `e2e/e2e-output/`. Там есть вывод тестового файла.
 
 Результат прогона тестов:
-![test result](assets\e2e_result.png)
+![test result](assets/e2e_result.png)
+
+Результат тестового прогона wordcount:
+![test wordcloud output](e2e/e2e-output/wordcloud.png)
