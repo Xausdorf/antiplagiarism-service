@@ -1,0 +1,75 @@
+package main
+
+import (
+	"context"
+	"log"
+	"os"
+
+	gateway "github.com/Xausdorf/antiplagiarism-service/filestorage/internal/gateway/http"
+	"github.com/Xausdorf/antiplagiarism-service/filestorage/internal/repository"
+	"github.com/Xausdorf/antiplagiarism-service/filestorage/internal/usecase"
+	"github.com/aws/aws-sdk-go-v2/aws"
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/credentials"
+	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/gin-gonic/gin"
+)
+
+func main() {
+	ctx := context.TODO()
+	region := os.Getenv("AWS_REGION")
+	if region == "" {
+		region = "eu-north-1"
+	}
+
+	accessKey := os.Getenv("AWS_ACCESS_KEY_ID")
+	secretKey := os.Getenv("AWS_SECRET_ACCESS_KEY")
+	minioEndpoint := os.Getenv("MINIO_ENDPOINT")
+
+	var cfg aws.Config
+	var err error
+	cfg, err = config.LoadDefaultConfig(ctx,
+		config.WithRegion(region),
+		config.WithCredentialsProvider(credentials.NewStaticCredentialsProvider(accessKey, secretKey, "")),
+	)
+	if err != nil {
+		log.Fatalf("unable to load SDK config, %v", err)
+	}
+
+	s3Client := s3.NewFromConfig(cfg, func(o *s3.Options) {
+		if minioEndpoint != "" {
+			o.BaseEndpoint = aws.String(minioEndpoint)
+			o.UsePathStyle = true
+		}
+	})
+
+	bucketName := os.Getenv("S3_BUCKET_NAME")
+
+	// Ensure bucket exists (create if missing) to support local MinIO tests
+	if bucketName != "" {
+		_, err = s3Client.HeadBucket(ctx, &s3.HeadBucketInput{Bucket: aws.String(bucketName)})
+		if err != nil {
+			_, err = s3Client.CreateBucket(ctx, &s3.CreateBucketInput{Bucket: aws.String(bucketName)})
+			if err != nil {
+				log.Fatalf("failed to create bucket %s: %v", bucketName, err)
+			}
+		}
+	}
+
+	fileRepo := repository.NewS3Repository(s3Client, bucketName)
+	submissionUseCase := usecase.NewSubmissionUseCase(fileRepo)
+	httpHandler := gateway.NewHandler(submissionUseCase)
+
+	router := gin.Default()
+	gateway.MapRoutes(router, httpHandler)
+
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	log.Printf("Starting server on port %s", port)
+	if err := router.Run(":" + port); err != nil {
+		log.Fatalf("failed to run server: %v", err)
+	}
+}

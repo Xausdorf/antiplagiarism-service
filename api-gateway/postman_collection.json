@@ -1,0 +1,114 @@
+{
+  "info": {
+    "name": "API Gateway - Antiplagiarism Service",
+    "_postman_id": "b6d2c9f4-0000-4a3f-9000-000000000000",
+    "description": "Endpoints exposed by api-gateway for filestorage, analysis and wordcloud",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Upload Submission",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "assignment_id",
+              "value": "12345",
+              "type": "text"
+            },
+            {
+              "key": "student_id",
+              "value": "student-1",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/submissions",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api","v1","submissions"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Analysis",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/analysis/:assignment_id",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api","v1","analysis",":assignment_id"
+          ],
+          "variable": [
+            {
+              "key": "assignment_id",
+              "value": "12345"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Generate WordCloud",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"text\": \"This is a sample text to generate a word cloud. Replace with submission content.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/wordcloud",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api","v1","wordcloud"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      }
+    }
+  ]
+}
