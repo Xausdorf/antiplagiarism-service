@@ -9,6 +9,8 @@ type FileStorageClient interface {
 
 type ComparisonAlgorithm interface {
 	Compare(text1, text2 string) float64
+	Precompute(text string) any
+	ComparePrecomputed(v1, v2 any) float64
 }
 
 type AnalysisUseCase interface {
