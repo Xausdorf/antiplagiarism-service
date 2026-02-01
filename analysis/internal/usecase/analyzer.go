@@ -25,12 +25,14 @@ func (s *AnalysisUseCase) AnalyzeAssignment(ctx context.Context, assignmentID st
 		return nil, err
 	}
 
+	precomputed := make([]any, len(submissions))
 	for i := range submissions {
 		content, err := s.fileStorage.DownloadFile(ctx, submissions[i].DownloadURL)
 		if err != nil {
 			return nil, err
 		}
 		submissions[i].Content = content
+		precomputed[i] = s.algorithm.Precompute(content)
 	}
 
 	var similarities []domain.Similarity
@@ -40,7 +42,7 @@ func (s *AnalysisUseCase) AnalyzeAssignment(ctx context.Context, assignmentID st
 			subA := submissions[i]
 			subB := submissions[j]
 
-			score := s.algorithm.Compare(subA.Content, subB.Content)
+			score := s.algorithm.ComparePrecomputed(precomputed[i], precomputed[j])
 
 			if score > 0.0 {
 				similarities = append(similarities, domain.Similarity{
