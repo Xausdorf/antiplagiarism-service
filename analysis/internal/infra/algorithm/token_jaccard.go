@@ -22,7 +22,7 @@ func (j *JaccardAlgorithm) Compare(text1, text2 string) float64 {
 		return 0.0
 	}
 
-	set1 := make(map[string]struct{})
+	set1 := make(map[string]struct{}, len(tokens1))
 	for _, t := range tokens1 {
 		set1[t] = struct{}{}
 	}
