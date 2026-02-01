@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/Xausdorf/antiplagiarism-service/analysis/internal/domain"
+	"golang.org/x/sync/errgroup"
 )
 
 type AnalysisUseCase struct {
@@ -25,12 +26,23 @@ func (s *AnalysisUseCase) AnalyzeAssignment(ctx context.Context, assignmentID st
 		return nil, err
 	}
 
+	g, ctx := errgroup.WithContext(ctx)
+	g.SetLimit(10)
+
 	for i := range submissions {
-		content, err := s.fileStorage.DownloadFile(ctx, submissions[i].DownloadURL)
-		if err != nil {
-			return nil, err
-		}
-		submissions[i].Content = content
+		i := i
+		g.Go(func() error {
+			content, err := s.fileStorage.DownloadFile(ctx, submissions[i].DownloadURL)
+			if err != nil {
+				return err
+			}
+			submissions[i].Content = content
+			return nil
+		})
+	}
+
+	if err := g.Wait(); err != nil {
+		return nil, err
 	}
 
 	var similarities []domain.Similarity
